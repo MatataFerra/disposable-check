@@ -43,6 +43,8 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
 
       - id: sync
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # read-only; lifts the API rate limit
         run: pnpm sync-blocklist "$RUNNER_TEMP/pr-body.md"
 
       # PRs opened with GITHUB_TOKEN don't trigger CI, so run its gates here.
