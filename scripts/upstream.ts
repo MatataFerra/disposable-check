@@ -46,7 +46,14 @@ export async function fetchUpstreamBlocklist(
     sha ??
     (await fetchText(
       `https://api.github.com/repos/${UPSTREAM_REPO}/commits/main`,
-      { accept: "application/vnd.github.sha" },
+      {
+        accept: "application/vnd.github.sha",
+        // Unauthenticated calls share a 60/hour limit per IP, which CI
+        // runners often exhaust (GitHub answers 403).
+        ...(process.env.GITHUB_TOKEN && {
+          authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+        }),
+      },
     ));
   if (!/^[0-9a-f]{40}$/.test(commit)) {
     throw new Error(`Not a full commit SHA: ${commit}`);
