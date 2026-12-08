@@ -61,6 +61,22 @@ describe("renderBlocklistModule", () => {
     expect(domainsOf("灵.cc\n")).toEqual(["xn--5nx.cc"]);
   });
 
+  it("refuses an upstream that would block a major mail provider", () => {
+    expect(() =>
+      renderBlocklistModule("mailinator.com\ngmail.com\n", SHA),
+    ).toThrow("gmail.com (blocks gmail.com)");
+  });
+
+  it("refuses an upstream rule that would block a major mail provider through its parent", () => {
+    expect(() => renderBlocklistModule("com.ar\n", SHA)).toThrow(
+      "com.ar (blocks hotmail.com.ar), com.ar (blocks yahoo.com.ar)",
+    );
+  });
+
+  it("accepts subdomains of a major mail provider, which don't block the provider", () => {
+    expect(domainsOf("spam.gmail.com\n")).toEqual(["spam.gmail.com"]);
+  });
+
   it("produces identical output regardless of upstream line order", () => {
     expect(renderBlocklistModule("b.com\na.com\nx.a.com\n", SHA)).toBe(
       renderBlocklistModule("x.a.com\na.com\nb.com\n", SHA),
