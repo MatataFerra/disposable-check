@@ -1,5 +1,11 @@
 # disposable-check
 
+## 0.2.3
+
+### Patch Changes
+
+- 2e8fc60: Store the built-in blocklist grouped by parent domain: the core bundle is about 14% smaller gzipped (62.9 kB → 54.3 kB) and a third smaller unminified, with exactly the same domains.
+
 ## 0.2.2
 
 ### Patch Changes
