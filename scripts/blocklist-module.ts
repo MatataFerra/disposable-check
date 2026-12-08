@@ -12,21 +12,34 @@ export const UPSTREAM_REPO =
  * Each entry is read like a custom rule: an entry that isn't a domain (a bare
  * TLD, stray markup) is left out, so upstream data can never become a rule
  * that blocks a whole TLD.
+ *
+ * Domains are grouped by parent, one `parent:label,label` line per parent, which
+ * is a third smaller than one domain per line. Every rule has at least two
+ * labels, so every rule has a parent.
  */
 export function renderBlocklistModule(upstream: string, sha: string): string {
-  const domains = new Set<string>();
+  const byParent = new Map<string, string[]>();
   for (const line of upstream.split("\n")) {
     if (line.trim().startsWith("#")) continue;
     const domain = toCanonicalDomain(line);
-    if (domain !== null) domains.add(domain);
+    if (domain === null) continue;
+    const dot = domain.indexOf(".");
+    const parent = domain.slice(dot + 1);
+    const labels = byParent.get(parent) ?? [];
+    if (labels.length === 0) byParent.set(parent, labels);
+    labels.push(domain.slice(0, dot));
   }
+  const lines = [...byParent.keys()].sort().map((parent) => {
+    const labels = [...new Set(byParent.get(parent))].sort();
+    return `${parent}:${labels.join(",")}`;
+  });
 
   return [
     "// DO NOT EDIT. Generated from upstream by `pnpm generate` or the weekly sync:",
     `// https://github.com/${UPSTREAM_REPO}/tree/${sha}`,
     `// (disposable-email-domains@${sha}, CC0 1.0).`,
     "",
-    `export const builtInBlocklist: string = ${JSON.stringify([...domains].sort().join("\n"))};`,
+    `export const builtInBlocklist: string = ${JSON.stringify(lines.join("\n"))};`,
     "",
   ].join("\n");
 }
@@ -45,5 +58,13 @@ export function readBlocklistModule(module: string): BlocklistSnapshot {
   if (sha === undefined || list === undefined) {
     throw new Error("Not a built-in blocklist module");
   }
-  return { sha, domains: new Set((JSON.parse(list) as string).split("\n")) };
+  const domains = new Set<string>();
+  for (const line of (JSON.parse(list) as string).split("\n")) {
+    if (line === "") continue;
+    const colon = line.indexOf(":");
+    const parent = line.slice(0, colon);
+    for (const label of line.slice(colon + 1).split(","))
+      domains.add(`${label}.${parent}`);
+  }
+  return { sha, domains };
 }
