@@ -1,5 +1,11 @@
 # disposable-check
 
+## 0.2.2
+
+### Patch Changes
+
+- 00e65c0: Update the built-in blocklist to disposable-email-domains@dca9932: 311 domains added, 2 removed.
+
 ## 0.2.1
 
 ### Patch Changes
