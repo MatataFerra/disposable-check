@@ -170,7 +170,7 @@ If you use `createChecker`, create the checker once at module level and reuse it
 
 ## Bundle size and runtimes
 
-The core is about 58 KB minified and gzipped, nearly all of it the built-in blocklist, which is parsed on first use. It uses only standard JavaScript and `URL`. CI checks that the core never imports a Node built-in and that it stays under 80 KB.
+The core is about 62 KB minified and gzipped, nearly all of it the built-in blocklist, which is parsed on first use. It uses only standard JavaScript and `URL`. CI checks that the core never imports a Node built-in and that it stays under 80 KB.
 
 ## Where the list comes from
 
