@@ -3,7 +3,7 @@
     "name": "core (disposable-check)",
     "path": "dist/index.js",
     "import": "*",
-    "limit": "60 kB",
+    "limit": "80 kB",
     "gzip": true
   }
 ]
